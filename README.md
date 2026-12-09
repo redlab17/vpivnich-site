@@ -7,10 +7,14 @@
 | Сторінка або ресурс | Файл або каталог |
 | --- | --- |
 | Головна | `site/index.html` |
+| Підтримати / реквізити | `site/donate/index.html` |
 | Про нас | `site/about-us/index.html` |
 | Новини | `site/blog/index.html` |
 | Окрема новина | `site/blog/<slug>/index.html` |
 | Стилі та медіа | `site/assets/` |
+| Шрифти (локально) | `site/assets/fonts/files/`, підключення — `site/assets/fonts.css` |
+
+Після повної перезбірки з Framer, якщо в `fonts.css` знову з’явилися зовнішні URL: `python3 scripts/localize_fonts.py`.
 
 У HTML окремі блоки широкого й компактного макетів. Якщо текст є в обох блоках, оновіть обидва. Для нової новини додайте її сторінку й картку до списку новин.
 
