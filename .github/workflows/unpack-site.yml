@@ -1,4 +1,4 @@
-name: Unpack site into editable files
+name: Update internal page links
 
 on:
   push:
@@ -9,19 +9,46 @@ permissions:
   contents: write
 
 jobs:
-  import-site:
+  update-links:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Import the checked-in site archive
+      - name: Open internal links in the current tab
         run: |
-          test ! -e site
-          unzip -tq vpivnich-github-pages.zip
-          unzip -q vpivnich-github-pages.zip -d site
-          test -s site/index.html
-          test -s site/blog/tiger/index.html
+          python3 <<'PY'
+          import re
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          
+          class Anchor(HTMLParser):
+              def handle_starttag(self, tag, attributes):
+                  self.attributes = dict(attributes)
+          
+          def open_in_current_tab(match):
+              markup = match.group()
+              anchor = Anchor()
+              anchor.feed(markup)
+              href = anchor.attributes.get('href')
+              if href is None or anchor.attributes.get('target') != '_blank':
+                  return markup
+              target = urlsplit(href)
+              if target.scheme not in ('', 'http', 'https'):
+                  return markup
+              if target.hostname not in (None, 'vpivnich.com.ua', 'www.vpivnich.com.ua'):
+                  return markup
+              return markup.replace(' target="_blank"', '', 1)
+          
+          for path in sorted(Path('site').rglob('*.html')):
+              original = path.read_text(encoding='utf-8')
+              updated = re.sub(r'<a(?=\s)[^>]*>', open_in_current_tab, original)
+              if updated != original:
+                  path.write_text(updated, encoding='utf-8')
+          PY
+          git diff --check
+          if git diff --quiet -- site; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add site
-          git commit -m 'Track the static site as editable files'
+          git commit -m 'Open internal links in the current tab'
           git push origin HEAD:stage
