@@ -386,3 +386,29 @@ a.framer-1dbog0q:hover {
     grid-template-columns: 1fr;
   }
 }
+
+.home-hero__image {
+  display: block;
+  flex: 0 0 auto;
+  width: min(38.5%, 437px);
+  height: 570px;
+  border-radius: 16px;
+  background: #193d36;
+  object-fit: cover;
+  object-position: center;
+}
+
+@media (max-width: 1199.98px) {
+  .home-hero .framer-13l4avb {
+    height: auto;
+    min-height: 240px;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .home-hero__image {
+    width: 95%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+}
